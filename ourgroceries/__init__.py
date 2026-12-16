@@ -167,7 +167,7 @@ class OurGroceries():
                 for key, cookie in cookies.items():
                     if key == COOKIE_KEY_SESSION:
                         self._session_key = cookie.value
-                        _LOGGER.debug('ourgroceries found _session_key {}'.format(self._session_key))
+                        _LOGGER.debug('ourgroceries found session cookie')
                 if not self._session_key:
                     _LOGGER.error('ourgroceries Could not find cookie session')
                     raise InvalidLoginException('Could not find session cookie')
@@ -204,6 +204,7 @@ class OurGroceries():
     async def get_category_items(self):
         """Get category items."""
         _LOGGER.debug('ourgroceries get_category_items')
+        await self._ensure_session()
         other_payload = {ATTR_LIST_ID: self._category_id}
         data = await self._post(ACTION_GET_LIST, other_payload)
         return(data)
@@ -228,6 +229,7 @@ class OurGroceries():
     async def create_category(self, name):
         """Create a new category."""
         _LOGGER.debug('ourgroceries create_category')
+        await self._ensure_session()
         other_payload = {
             ATTR_ITEM_VALUE: name,
             ATTR_LIST_ID: self._category_id,
@@ -281,18 +283,21 @@ class OurGroceries():
     async def get_master_list(self):
         """Get an our grocery list's items."""
         _LOGGER.debug('ourgroceries get_list_items')
+        await self._ensure_session()
         other_payload = {ATTR_LIST_ID: self._master_list_id}
         return await self._post(ACTION_GET_LIST, other_payload)
 
     async def get_category_list(self):
         """Get our grocery lists."""
         _LOGGER.debug('ourgroceries get_master_list')
+        await self._ensure_session()
         other_payload = {ATTR_TEAM_ID: self._team_id}
         return await self._post(ACTION_GET_CATEGORY_LIST, other_payload)
 
     async def delete_list(self, list_id):
         """Create a new shopping list."""
         _LOGGER.debug('ourgroceries create_list')
+        await self._ensure_session()
         other_payload = {
             ATTR_LIST_ID: list_id,
             ATTR_TEAM_ID: self._team_id,
@@ -310,6 +315,7 @@ class OurGroceries():
     async def add_item_to_master_list(self, value, category_id):
         """Add a new item to a list."""
         _LOGGER.debug('ourgroceries add_item_to_master_list')
+        await self._ensure_session()
         other_payload = {
             ATTR_LIST_ID: self._master_list_id,
             ATTR_ITEM_VALUE: value,
@@ -320,6 +326,7 @@ class OurGroceries():
     async def change_item_on_list(self, list_id, item_id, category_id, value):
         """Add a new item to a list."""
         _LOGGER.debug('ourgroceries change_item_on_list')
+        await self._ensure_session()
         other_payload = {
             ATTR_ITEM_ID: item_id,
             ATTR_LIST_ID: list_id,
@@ -332,6 +339,7 @@ class OurGroceries():
     async def edit_items(self, list_id, edit_records):
         """Make a sequence of changes to items on a single list."""
         _LOGGER.debug('ourgroceries edit_items')
+        await self._ensure_session()
         other_payload = {
             ATTR_TEAM_ID: self._team_id,
             ATTR_LIST_ID: list_id,
